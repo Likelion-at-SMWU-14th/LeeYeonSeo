@@ -1,19 +1,13 @@
 import styled from "styled-components";
 
-const CommentForm = ({ setAuthor, setComment }) => {
+const CommentForm = ({ comment, setComment }) => {
   return (
     <FormWrapper>
-      <InputWrapper>
-        <Label>이름</Label>
-        <Input
-          placeholder="이름을 입력해주세요"
-          onChange={(e) => setAuthor(e.target.value)}
-        />
-      </InputWrapper>
       <InputWrapper>
         <Label>내용</Label>
         <TextArea
           placeholder="내용을 입력해주세요"
+          value={comment}
           onChange={(e) => setComment(e.target.value)}
         />
       </InputWrapper>

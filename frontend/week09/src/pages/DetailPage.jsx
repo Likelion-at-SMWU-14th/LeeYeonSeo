@@ -2,13 +2,19 @@ import React from "react";
 import Button from "../components/Button";
 import styled from "styled-components";
 import DetailComment from "../components/DetailComment";
-import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { useParams, useNavigate } from "react-router-dom";
+import api from "../apis/api";
 
 const DetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [detail, setDetail] = useState(null);
+
+  const accessToken = localStorage.getItem("accessToken");
+  const username = localStorage.getItem("username");
+  const isAuthor = Boolean(username && username === detail?.author);
 
   const getDetail = (id) => {
     axios
@@ -22,6 +28,10 @@ const DetailPage = () => {
       });
   };
 
+  const deleteComment = () => {
+    console.log("삭제 버튼 클릭");
+  };
+
   useEffect(() => {
     getDetail(id);
   }, [id]);
@@ -31,10 +41,12 @@ const DetailPage = () => {
   return (
     <DetailPageWrapper>
       <DetailComment detail={detail} />
-      <ButtonWrapper>
-        <Button text="수정하기" />
-        <Button text="삭제하기" />
-      </ButtonWrapper>
+      {isAuthor && (
+        <ButtonWrapper>
+          <Button text="수정하기" onBtnClick={() => navigate(`/edit/${id}`)} />
+          <Button text="삭제하기" onBtnClick={deleteComment} />
+        </ButtonWrapper>
+      )}
     </DetailPageWrapper>
   );
 };
