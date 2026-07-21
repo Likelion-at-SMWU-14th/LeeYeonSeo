@@ -4,6 +4,7 @@ import CommentPage from "./pages/CommentPage";
 import DetailPage from "./pages/DetailPage";
 import WritePage from "./pages/WritePage";
 import LoginPage from "./pages/LoginPage";
+import EditPage from "./pages/EditPage";
 
 const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -22,6 +23,10 @@ const router = createBrowserRouter([
       {
         path: "write",
         element: <WritePage />,
+      },
+      {
+        path: "edit/:id",
+        element: <EditPage />,
       },
     ],
   },
