@@ -10,7 +10,9 @@ import api from "../apis/api";
 const DetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+
   const [detail, setDetail] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const accessToken = localStorage.getItem("accessToken");
   const username = localStorage.getItem("username");
@@ -28,8 +30,48 @@ const DetailPage = () => {
       });
   };
 
-  const deleteComment = () => {
-    console.log("삭제 버튼 클릭");
+  const deleteComment = async () => {
+    if (!accessToken) {
+      alert("로그인이 필요해요.");
+      navigate("/login");
+      return;
+    }
+
+    if (!isAuthor) {
+      alert("본인이 작성한 게시글만 삭제할 수 있어요.");
+      return;
+    }
+
+    const shouldDelete = window.confirm("이 게시글을 정말 삭제할까요?");
+
+    if (!shouldDelete) {
+      return;
+    }
+
+    try {
+      setIsDeleting(true);
+
+      await api.delete(`/entries/${id}/`);
+
+      alert("게시글이 삭제되었어요.");
+      navigate("/");
+    } catch (error) {
+      console.error("게시글 삭제 실패:", error);
+
+      if (error.response?.status === 401) {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("username");
+
+        alert("로그인이 만료되었어요. 다시 로그인해주세요.");
+
+        navigate("/login");
+        return;
+      }
+
+      alert("게시글 삭제에 실패했어요.");
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   useEffect(() => {
@@ -44,7 +86,10 @@ const DetailPage = () => {
       {isAuthor && (
         <ButtonWrapper>
           <Button text="수정하기" onBtnClick={() => navigate(`/edit/${id}`)} />
-          <Button text="삭제하기" onBtnClick={deleteComment} />
+          <Button
+            text={isDeleting ? "삭제 중 . . ." : "삭제하기"}
+            onBtnClick={deleteComment}
+          />
         </ButtonWrapper>
       )}
     </DetailPageWrapper>
